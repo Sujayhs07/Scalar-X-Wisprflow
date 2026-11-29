@@ -5,7 +5,7 @@
     "benefit": "₹6,000/year in three ₹2,000 installments",
     "applyAt": "csc",
     "rules": ["owner", "bank", "notTax"],
-    "docs": ["aadhaar", "bank", "land"],
+    "docs": ["aadhaar", "photo", "bank", "land", "mobile"],
     "link": "https://pmkisan.gov.in",
     "open": true
   },
@@ -16,7 +16,7 @@
     "applyAt": "csc",
     "rules": ["bank"],
     "tenantMaybe": true,
-    "docs": ["aadhaar", "bank", "land", "tenancy"],
+    "docs": ["aadhaar", "photo", "bank", "land", "tenancy", "sowing", "mobile"],
     "link": "https://pmfby.gov.in",
     "open": true
   },
@@ -27,7 +27,7 @@
     "applyAt": "bank",
     "rules": ["bank"],
     "tenantMaybe": true,
-    "docs": ["aadhaar", "bank", "land", "tenancy"],
+    "docs": ["aadhaar", "photo", "bank", "land", "tenancy", "mobile"],
     "link": "https://www.jansamarth.in",
     "open": true
   },
@@ -37,7 +37,7 @@
     "benefit": "Subsidy for standalone solar water pumps",
     "applyAt": "rsk",
     "rules": ["owner", "bank"],
-    "docs": ["aadhaar", "bank", "land"],
+    "docs": ["aadhaar", "photo", "bank", "land", "mobile"],
     "link": "https://pmkusum.mnre.gov.in",
     "open": true
   },
@@ -47,7 +47,7 @@
     "benefit": "Free soil nutrient report & fertilizer advice",
     "applyAt": "rsk",
     "rules": [],
-    "docs": ["aadhaar", "land"],
+    "docs": ["aadhaar", "land", "mobile"],
     "link": "https://soilhealth.dac.gov.in",
     "open": true
   },
@@ -58,7 +58,7 @@
     "applyAt": "rsk",
     "rules": ["bank"],
     "tenantMaybe": true,
-    "docs": ["aadhaar", "bank", "land"],
+    "docs": ["aadhaar", "photo", "bank", "land", "mobile"],
     "link": "https://agrimachinery.nic.in",
     "open": true
   },
@@ -69,7 +69,7 @@
     "applyAt": "rsk",
     "rules": ["owner", "bank", "land5", "millet"],
     "needsFruits": true,
-    "docs": ["aadhaar", "bank", "land", "fruits"],
+    "docs": ["aadhaar", "photo", "bank", "land", "fruits", "mobile"],
     "link": "https://raitamitra.karnataka.gov.in",
     "open": true
   },
@@ -80,7 +80,7 @@
     "applyAt": "rsk",
     "rules": ["owner", "bank", "rainfed"],
     "needsFruits": true,
-    "docs": ["aadhaar", "bank", "land", "fruits"],
+    "docs": ["aadhaar", "photo", "bank", "land", "fruits", "mobile"],
     "link": "https://raitamitra.karnataka.gov.in",
     "open": true
   }

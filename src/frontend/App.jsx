@@ -337,7 +337,11 @@ export default function App() {
           {open === r.id && (
             <div className="more">
               <h3>{t.ui.documents}</h3>
-              <ul>{r.docs.map((d) => <li key={d}>{t.docs[d]}</li>)}</ul>
+              <ul className="docs-list">{r.docs.map((d) => <li key={d}>{t.docs[d]}</li>)}</ul>
+              <div className="csc-tip">
+                <span className="tip-badge">ℹ</span>
+                <span>{t.ui.cscNote}</span>
+              </div>
               <div className="meta-grid">
                 <div className="meta-box">
                   <b>{t.ui.centre}{districtLabel ? ` (${districtLabel})` : ''}</b>

@@ -673,10 +673,32 @@ select {
   color: var(--ink);
 }
 
-.more ul {
-  margin: 0 0 14px;
+.docs-list {
+  margin: 0 0 10px;
   padding-left: 20px;
+  color: var(--ink);
+}
+
+.docs-list li {
+  margin-bottom: 4px;
+}
+
+.csc-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--surface-alt);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 0.8125rem;
   color: var(--ink-2);
+  margin-bottom: 12px;
+}
+
+.tip-badge {
+  font-weight: 700;
+  color: var(--accent);
 }
 
 .meta-grid {
