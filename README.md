@@ -10,11 +10,43 @@
 
 A voice-first assistant that tells farmers across India which **Central and State government welfare schemes** they qualify for, in **Kannada (`ಕನ್ನಡ`), Hindi (`हिन्दी`), or English**.
 
-## Quick Start with Docker
+## Docker Deployment & Specifications
+
+Kisan Dhwani includes a hardened, multi-stage Docker setup engineered to run reliably on **any laptop or computer** (Windows, macOS Intel & Apple Silicon M1/M2/M3/M4, and Linux) with zero API keys or external dependencies.
+
+### 1. Run with Docker Compose (Recommended)
 ```bash
 docker compose up --build
 ```
-Open `http://localhost:3000` in **Chrome** or **Microsoft Edge** and allow microphone access. Zero API keys or configuration required out of the box.
+Open **`http://localhost:3000`** in **Chrome** or **Microsoft Edge** and allow microphone access.
+
+*If port 3000 is occupied on your machine, pass a custom port without modifying code:*
+```bash
+PORT=3001 docker compose up --build
+```
+
+### 2. Run with Standalone Docker CLI
+```bash
+# Build universal multi-stage image
+docker build -t kisan-dhwani .
+
+# Run container on port 3000
+docker run -d -p 3000:3000 --name kisan-dhwani --restart unless-stopped kisan-dhwani
+```
+
+### Docker Architecture Specifications
+
+| Specification | Implementation | Purpose & Benefit |
+| :--- | :--- | :--- |
+| **Builder Stage** | `node:20-alpine` | Lightweight (~180MB) Alpine Linux environment that builds the optimized production Vite bundle. |
+| **Runtime Stage** | `nginx:alpine` | Minimal footprint production web server (~25MB) serving static assets with high concurrency. |
+| **CPU Architecture** | Multi-Arch (`linux/amd64`, `linux/arm64`) | Runs natively on Intel/AMD PCs, Windows WSL2/Hyper-V, and Apple Silicon (M1/M2/M3/M4 Macs) without emulation. |
+| **Port Exposure** | `EXPOSE 3000` (`${PORT:-3000}:3000`) | Standard unprivileged port mapping with dynamic host port override. |
+| **Health Check** | `HEALTHCHECK wget http://localhost:3000/` | Periodic 30-second automated ping ensuring the container is healthy and serving pages. |
+| **Network Optimization** | Nginx Gzip Compression | Automatically compresses CSS, JavaScript, JSON, and SVG for fast rural mobile loading. |
+| **Cache Strategy** | Immutable Asset Caching | 1-year immutable caching on hashed bundles (`/assets/`) and zero-cache on `index.html` for instant updates. |
+| **Build Isolation** | `.dockerignore` | Prevents local `node_modules`, `dist`, `.git`, `.env`, macOS `.DS_Store`, and Windows artifacts from polluting the container image. |
+| **Zero Setup** | Out of the box | No `.env` file, database setup, or external API keys required to test the entire application. |
 
 ## Run Locally without Docker
 ```bash
