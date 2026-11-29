@@ -1,8 +1,10 @@
 services:
   web:
+    container_name: kisan-dhwani
     build:
       context: .
       args:
         VITE_SMS_KEY: ${VITE_SMS_KEY:-}
     ports:
-      - "3000:3000"
+      - "${PORT:-3000}:3000"
+    restart: unless-stopped
