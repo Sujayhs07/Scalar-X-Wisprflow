@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { LANGS, T } from './i18n.js'
-import { OPTS, Q, parse, show, evaluate, yesNo } from '../backend/engine.js'
+import { OPTS, Q, parse, show, evaluate, yesNo, getOptions } from '../backend/engine.js'
 import { say, listen, canListen, hasVoiceFor, stopSpeaking } from '../backend/speech.js'
 import './styles.css'
 
@@ -55,17 +55,39 @@ function PrinterIcon() {
   )
 }
 
+function DhwaniLogo({ size = 24 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true" className="dhwani-logo">
+      <defs>
+        <linearGradient id="dhwaniGold" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#f59e0b" />
+          <stop offset="100%" stopColor="#fbbf24" />
+        </linearGradient>
+      </defs>
+      <path d="M10 39 Q24 35 38 39" stroke="#34d399" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M18 37 C18 28 19 18 20 11" stroke="url(#dhwaniGold)" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M18 30 C12 28 11 22 17 21 C18 25 18 28 18 30 Z" fill="url(#dhwaniGold)" />
+      <path d="M19 25 C25 23 26 17 20 16 C19 20 19 23 19 25 Z" fill="url(#dhwaniGold)" />
+      <path d="M19 18 C14 16 14 12 19 11 C19.5 14 19.5 16 19 18 Z" fill="url(#dhwaniGold)" />
+      <path d="M20 12 C19.5 8 20.5 5 21 5 C21.5 5 22.5 8 22 12 Z" fill="url(#dhwaniGold)" />
+      <path d="M27 20 A 5.5 5.5 0 0 1 27 28" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M32 16 A 10.5 10.5 0 0 1 32 32" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeOpacity="0.9" />
+      <path d="M37 12 A 15.5 15.5 0 0 1 37 36" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeOpacity="0.75" />
+    </svg>
+  )
+}
+
 function TopBar({ onRestart, restartLabel }) {
   return (
     <header className="topbar">
       <div className="brand">
-        <span className="brand-mark" aria-hidden="true"><MicIcon /></span>
-        <span>Kisan Saathi Voice</span>
+        <span className="brand-mark" aria-hidden="true"><DhwaniLogo size={22} /></span>
+        <span className="brand-title">Kisan Dhwani</span>
       </div>
       {onRestart ? (
-        <button className="ghost" onClick={onRestart}>{restartLabel}</button>
+        <button type="button" className="ghost" onClick={onRestart}>{restartLabel}</button>
       ) : (
-        <span className="topbar-meta">Kannada · Hindi · English</span>
+        <span className="topbar-meta">ಕನ್ನಡ · हिन्दी · English</span>
       )}
     </header>
   )
@@ -84,11 +106,12 @@ export default function App() {
   const [land, setLand] = useState({ n: '', unit: 'acres' })
   const [rem, setRem] = useState({ stage: 0, phone: '' })
   const [noTts, setNoTts] = useState(false)
+  const [speakingLang, setSpeakingLang] = useState(null)
   const run = useRef(0)
-  const t = lang ? T[lang] : null
+  const t = (lang && T[lang]) ? T[lang] : T.en
 
   // One question: speak it, listen, repeat the answer back, wait for yes/no. Tap buttons can interrupt at any time.
-  async function ask(i, ans, l) {
+  async function ask(i, ans, l, skipSpeak = false) {
     const id = ++run.current, c = LANGS[l].code, L = T[l]
     setStep(i); setAnswers(ans); setHeard('')
     if (i >= Q.length) {
@@ -99,14 +122,16 @@ export default function App() {
       setBusy('speak'); await say([L.summary(n('eligible'), n('maybe'), n('no')), ...lines].join(' '), c); setBusy('')
       return
     }
-    setBusy('speak'); await say(L.q[Q[i]], c); setBusy('')
+    if (!skipSpeak) {
+      setBusy('speak'); await say(L.q[Q[i]], c); setBusy('')
+    }
     if (!canListen || id !== run.current) return
     for (let k = 0; k < 2; k++) {
       try {
         setBusy('listen'); const a = await listen(c); setBusy('')
         if (id !== run.current) return
         setHeard(a.text)
-        const v = parse(Q[i], a.text)
+        const v = parse(Q[i], a.text, ans.state)
         if (v == null) {
           setBusy('speak'); await say(L.didNotUnderstand(a.text, L.hint[Q[i]]), c); setBusy('')
           continue
@@ -131,13 +156,33 @@ export default function App() {
   }
 
   function begin(l) {
-    setLang(l); setStage('ask'); setNoTts(false); setBusy('speak')
-    const id = ++run.current
-    hasVoiceFor(LANGS[l].code).then((ok) => { if (id === run.current) setNoTts(!ok) })
-    say(T[l].hello, LANGS[l].code).then(() => {
+    run.current++
+    const id = run.current
+    const c = LANGS[l].code
+    const L = T[l]
+
+    // Initialize all ask-stage state immediately so question 0 is ready on millisecond 0
+    setSpeakingLang(l)
+    setLang(l)
+    setStage('ask')
+    setStep(0)
+    setAnswers({})
+    setHeard('')
+    setNoTts(false)
+    setBusy('speak')
+
+    hasVoiceFor(c).then((ok) => {
+      if (id === run.current) setNoTts(!ok)
+    })
+
+    // Speak introductory welcome and first question seamlessly in one flow
+    const firstSpeech = `${L.hello} ${L.q[Q[0]]}`
+    say(firstSpeech, c).then(() => {
       if (id === run.current) {
         setBusy('')
-        ask(0, {}, l)
+        setSpeakingLang(null)
+        // Transition directly into listening cycle for question 0 without delay
+        ask(0, {}, l, true)
       }
     })
   }
@@ -147,7 +192,7 @@ export default function App() {
   }
   function restart() {
     run.current++; stopSpeaking()
-    setStage('lang'); setLang(null); setBusy(''); setHeard(''); setAnswers({}); setResults([]); setOpen(null); setFilter('all')
+    setStage('lang'); setLang(null); setSpeakingLang(null); setBusy(''); setHeard(''); setAnswers({}); setResults([]); setOpen(null); setFilter('all')
     setLand({ n: '', unit: 'acres' }); setRem({ stage: 0, phone: '' })
   }
   function goBack() {
@@ -193,12 +238,19 @@ export default function App() {
         </section>
         <div className="langs">
           {Object.entries(LANGS).map(([k, v]) => (
-            <button key={k} className="lang" onClick={() => begin(k)}>
+            <button key={k} type="button" className={'lang' + (speakingLang === k ? ' speaking' : '')} onClick={() => begin(k)}>
               <span className="lang-main">
                 <span className="lang-name">{v.label}</span>
                 <span className="lang-meta">{LANG_SUB[k]}</span>
               </span>
-              <ArrowRightIcon />
+              {speakingLang === k ? (
+                <span className="lang-speak-badge">
+                  <SpeakerIcon />
+                  <span className="eq" aria-hidden="true"><i /><i /><i /></span>
+                </span>
+              ) : (
+                <ArrowRightIcon />
+              )}
             </button>
           ))}
         </div>
@@ -224,7 +276,7 @@ export default function App() {
   }
 
   if (stage === 'ask') {
-    const q = Q[step]
+    const q = Q[step] || Q[0]
     const voiceLabel = busy === 'listen' ? t.ui.listening : busy === 'speak' ? t.ui.speaking : t.ui.tapSpeak
     const trail = Q.slice(0, step).filter((k) => answers[k] != null)
     return (
@@ -266,12 +318,12 @@ export default function App() {
                 <option value="acres">{t.ui.acres}</option>
                 <option value="guntas">{t.ui.guntas}</option>
               </select>
-              <button className="chip go" onClick={pickLand}>{t.ui.ok}</button>
+              <button type="button" className="chip go" onClick={pickLand}>{t.ui.ok}</button>
             </div>
           ) : (
             <div className="chips">
-              {OPTS[q].map((o) => (
-                <button key={o[0]} className="chip" onClick={() => pick(o[0])}>{o[LI[lang]]}</button>
+              {getOptions(q, answers).map((o) => (
+                <button key={o[0]} type="button" className="chip" onClick={() => pick(o[0])}>{o[LI[lang] || 1]}</button>
               ))}
             </div>
           )}
@@ -285,10 +337,14 @@ export default function App() {
   const cnt = (k) => results.filter((r) => r.outcome === k).length
   const saveReminder = () => /^\d{10}$/.test(rem.phone) && setRem({ ...rem, stage: 3 })
   const districtLabel = answers.district ? show('district', answers.district, lang) : ''
-  const districtEn = answers.district ? show('district', answers.district, 'en') : 'Karnataka'
+  const stateLabel = answers.state ? show('state', answers.state, lang) : ''
+  const districtEn = answers.district ? show('district', answers.district, 'en') : ''
+  const stateEn = answers.state ? show('state', answers.state, 'en') : 'India'
+  const locationText = districtEn ? `${districtEn}, ${stateEn}` : stateEn
+
   const mapQuery = (placeType) => {
-    const q = placeType === 'bank' ? 'agricultural cooperative bank' : placeType === 'csc' ? 'Common Service Centre CSC' : 'Raitha Samparka Kendra agriculture office'
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${q} near ${districtEn}`)}`
+    const q = placeType === 'bank' ? 'agricultural cooperative bank' : placeType === 'csc' ? 'Common Service Centre CSC Digital Seva' : 'Krishi Vigyan Kendra agriculture office Raitha Samparka Kendra'
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${q} near ${locationText}`)}`
   }
   return (
     <main className="wrap results">
@@ -386,11 +442,14 @@ export default function App() {
         <button className="ghost" onClick={restart}>{t.ui.restart}</button>
       </div>
       <section className="printonly">
-        <h1>Kisan Saathi Voice</h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+          <DhwaniLogo size={28} />
+          <h1 style={{ margin: 0 }}>Kisan Dhwani</h1>
+        </div>
         {results.filter((r) => r.outcome !== 'no').map((r) => (
           <div key={r.id}>
             <h2>{r.name}: {t.outcome[r.outcome]}</h2>
-            <p>{t.ui.centre}: {t.ui.applyPlace[r.applyAt || 'rsk']}{districtLabel ? ` (${districtLabel})` : ''} · {r.link}</p>
+            <p>{t.ui.centre}: {t.ui.applyPlace[r.applyAt || 'rsk']}{districtLabel ? ` (${districtLabel}, ${stateLabel})` : ''} · {r.link}</p>
             <ul>{r.docs.map((d) => <li key={d}>{t.docs[d]}</li>)}</ul>
           </div>
         ))}

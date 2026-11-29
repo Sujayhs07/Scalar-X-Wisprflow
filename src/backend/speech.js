@@ -1,24 +1,47 @@
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition
+const SR = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null
 export const canListen = !!SR
 
-function loadVoices() {
-  return new Promise((res) => {
-    if (!('speechSynthesis' in window)) return res([])
-    const v = speechSynthesis.getVoices()
-    if (v.length) return res(v)
-    let done = false
-    const finish = (list) => { if (!done) { done = true; res(list) } }
-    const timer = setTimeout(() => finish(speechSynthesis.getVoices()), 500)
-    speechSynthesis.addEventListener('voiceschanged', () => {
-      clearTimeout(timer)
-      finish(speechSynthesis.getVoices())
-    }, { once: true })
+let voiceCache = []
+let loadPromise = null
+
+export function preloadVoices() {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return Promise.resolve([])
+  voiceCache = speechSynthesis.getVoices()
+  if (voiceCache.length) return Promise.resolve(voiceCache)
+  if (!loadPromise) {
+    loadPromise = new Promise((res) => {
+      let done = false
+      const finish = () => {
+        if (!done) {
+          done = true
+          voiceCache = speechSynthesis.getVoices()
+          res(voiceCache)
+        }
+      }
+      speechSynthesis.addEventListener('voiceschanged', finish, { once: true })
+      setTimeout(finish, 120)
+    })
+  }
+  return loadPromise
+}
+
+// Preload voices immediately on module evaluation
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  preloadVoices()
+  speechSynthesis.addEventListener('voiceschanged', () => {
+    voiceCache = speechSynthesis.getVoices()
   })
 }
 
-const INDIAN_HINT = /india|indian|neerja|prabhat|heera|ravi|rishi|veena|lekha|sapna|gagan|swara|madhur/i
+function loadVoices() {
+  if (voiceCache.length) return Promise.resolve(voiceCache)
+  return preloadVoices()
+}
+
+const INDIAN_HINT = /india|indian|neerja|prabhat|heera|ravi|rishi|veena|lekha|sapna|gagan|swara|madhur|kannada|hindi/i
 
 function findVoice(voices, lang) {
+  if (!voices || !voices.length) return null
   const norm = (s) => (s || '').replace(/_/g, '-').toLowerCase()
   const target = norm(lang)
   const prefix = target.split('-')[0]
@@ -45,27 +68,42 @@ export async function hasVoiceFor(lang) {
 }
 
 export function stopSpeaking() {
-  if ('speechSynthesis' in window) speechSynthesis.cancel()
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) speechSynthesis.cancel()
 }
 
 export async function say(text, lang) {
-  if (!('speechSynthesis' in window)) return
+  if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) return
   const voices = await loadVoices()
   const voice = findVoice(voices, lang)
+
+  // If the browser has no voice installed for Kannada (common on Windows default Chrome),
+  // don't freeze the UI waiting for an unsupported speech utterance to timeout
+  if (!voice && lang.startsWith('kn')) {
+    const hasAnyKannada = voices.some((v) => (v.lang || '').toLowerCase().startsWith('kn'))
+    if (!hasAnyKannada) return
+  }
+
   if (speechSynthesis.speaking || speechSynthesis.pending) {
     speechSynthesis.cancel()
-    await new Promise((r) => setTimeout(r, 60))
+    await new Promise((r) => setTimeout(r, 40))
   }
+
   await new Promise((res) => {
     let done = false
     const finish = () => { if (!done) { done = true; clearTimeout(timer); res() } }
-    const timer = setTimeout(finish, Math.max(4000, text.length * 140))
+    // Fallback timer: max 9 seconds, safe against browser speech synthesis hangs
+    const timer = setTimeout(finish, Math.min(9000, Math.max(2500, text.length * 80)))
     const u = new SpeechSynthesisUtterance(text)
     if (voice) u.voice = voice
     u.lang = voice ? voice.lang : lang
-    u.rate = 0.9
-    u.onend = u.onerror = finish
-    speechSynthesis.speak(u)
+    u.rate = 0.95
+    u.onend = finish
+    u.onerror = finish
+    try {
+      speechSynthesis.speak(u)
+    } catch {
+      finish()
+    }
   })
 }
 
