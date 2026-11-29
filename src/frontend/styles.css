@@ -250,6 +250,22 @@ a:focus-visible {
   white-space: nowrap;
 }
 
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
 .answered-trail {
   display: flex;
   flex-wrap: wrap;
@@ -264,6 +280,25 @@ a:focus-visible {
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 3px 10px;
+}
+
+.trail-pill.clickable {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.trail-pill.clickable:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.trail-edit {
+  font-size: 0.75rem;
+  opacity: 0.6;
 }
 
 .ask-card {
@@ -474,11 +509,77 @@ select {
   border-radius: var(--radius-md);
   padding: 12px 14px;
   border: 1px solid var(--border);
+  text-align: left;
+  background: var(--surface);
+  transition: all 0.15s ease;
+}
+
+.stat.clickable {
+  cursor: pointer;
+}
+
+.stat.clickable:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
 }
 
 .stat.eligible { background: var(--ok-bg); border-color: rgba(24, 99, 54, 0.2); color: var(--ok); }
 .stat.maybe { background: var(--maybe-bg); border-color: rgba(148, 86, 0, 0.2); color: var(--maybe); }
 .stat.no { background: var(--no-bg); color: var(--no); }
+
+.stat.clickable.active {
+  box-shadow: 0 0 0 2px currentColor;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.filter-chip {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.filter-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.filter-chip.active {
+  background: var(--ink);
+  color: #ffffff;
+  border-color: var(--ink);
+}
+
+.filter-chip.eligible.active {
+  background: var(--ok);
+  color: #ffffff;
+  border-color: var(--ok);
+}
+
+.filter-chip.maybe.active {
+  background: var(--maybe);
+  color: #ffffff;
+  border-color: var(--maybe);
+}
+
+.filter-chip.no.active {
+  background: var(--no);
+  color: #ffffff;
+  border-color: var(--no);
+}
 
 .stat-num {
   font-size: 1.5rem;
@@ -631,9 +732,93 @@ select {
   display: none;
 }
 
-@media (max-width: 520px) {
-  .stat-grid { grid-template-columns: 1fr; }
-  .ask-card { padding: 20px 16px; }
+@media (max-width: 600px) {
+  .wrap {
+    padding: 12px 14px 40px;
+  }
+  .topbar {
+    padding: 8px 0 12px;
+    margin-bottom: 20px;
+  }
+  .brand {
+    font-size: 0.95rem;
+  }
+  .title {
+    font-size: 1.625rem;
+    line-height: 1.22;
+  }
+  .sub {
+    font-size: 0.9375rem;
+  }
+  .langs {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .lang {
+    padding: 14px 16px;
+  }
+  .steps-strip {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding-top: 18px;
+    margin-top: 20px;
+  }
+  .ask-card {
+    padding: 18px 14px;
+    border-radius: var(--radius-md);
+  }
+  .q {
+    font-size: 1.1875rem;
+    margin-bottom: 14px;
+  }
+  .chips {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .chip,
+  input,
+  select {
+    min-height: 48px;
+    font-size: 1rem;
+  }
+  .landrow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .landrow input,
+  .landrow select,
+  .landrow button {
+    width: 100% !important;
+  }
+  .stat-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .filter-bar {
+    gap: 6px;
+  }
+  .filter-chip {
+    padding: 5px 10px;
+    font-size: 0.75rem;
+  }
+  .meta-grid {
+    grid-template-columns: 1fr;
+  }
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .actions button,
+  .actions a {
+    width: 100%;
+    justify-content: center;
+  }
+  .card {
+    padding: 14px 14px;
+  }
+  .head b {
+    font-size: 0.975rem;
+  }
 }
 
 @media print {

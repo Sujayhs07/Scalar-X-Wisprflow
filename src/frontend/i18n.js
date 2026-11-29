@@ -59,7 +59,7 @@ export const T = {
       phone: 'Mobile number (10 digits)', save: 'Save reminder', saved: 'Reminder saved (demo).',
       keyNotSet: 'SMS key not set, so no real SMS is sent.', print: 'Print readiness card',
       noTtsVoice: 'Spoken voice for this language is not installed on this browser (try Microsoft Edge or Android Chrome).',
-      restart: 'Start again', acres: 'acres', guntas: 'guntas', ok: 'OK', micBlocked: 'Voice is not available here. Use the tap buttons.',
+      restart: 'Start again', back: 'Previous', allSchemes: 'All', acres: 'acres', guntas: 'guntas', ok: 'OK', micBlocked: 'Voice is not available here. Use the tap buttons.',
     },
   },
   kn: {
@@ -116,7 +116,7 @@ export const T = {
       phone: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (10 ಅಂಕೆ)', save: 'ನೆನಪೋಲೆ ಉಳಿಸಿ', saved: 'ನೆನಪೋಲೆ ಉಳಿಸಲಾಗಿದೆ (ಡೆಮೊ).',
       keyNotSet: 'SMS ಕೀ ಹೊಂದಿಸಿಲ್ಲ, ಆದ್ದರಿಂದ ನಿಜವಾದ SMS ಹೋಗುವುದಿಲ್ಲ.', print: 'ಸಿದ್ಧತಾ ಕಾರ್ಡ್ ಮುದ್ರಿಸಿ',
       noTtsVoice: 'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಸ್ಥಾಪಿಸಲಾಗಿಲ್ಲ (Microsoft Edge ಅಥವಾ Android Chrome ಬಳಸಿ ನೋಡಿ).',
-      restart: 'ಮತ್ತೆ ಆರಂಭಿಸಿ', acres: 'ಎಕರೆ', guntas: 'ಗುಂಟೆ', ok: 'ಸರಿ', micBlocked: 'ಇಲ್ಲಿ ಧ್ವನಿ ಲಭ್ಯವಿಲ್ಲ. ಒತ್ತುವ ಬಟನ್ ಬಳಸಿ.',
+      restart: 'ಮತ್ತೆ ಆರಂಭಿಸಿ', back: 'ಹಿಂದಿನ ಪ್ರಶ್ನೆ', allSchemes: 'ಎಲ್ಲಾ', acres: 'ಎಕರೆ', guntas: 'ಗುಂಟೆ', ok: 'ಸರಿ', micBlocked: 'ಇಲ್ಲಿ ಧ್ವನಿ ಲಭ್ಯವಿಲ್ಲ. ಒತ್ತುವ ಬಟನ್ ಬಳಸಿ.',
     },
   },
   hi: {
@@ -173,7 +173,7 @@ export const T = {
       phone: 'मोबाइल नंबर (10 अंक)', save: 'रिमाइंडर सेव करें', saved: 'रिमाइंडर सेव हुआ (डेमो)।',
       keyNotSet: 'SMS कुंजी सेट नहीं है, इसलिए असली SMS नहीं जाएगा।', print: 'तैयारी कार्ड प्रिंट करें',
       noTtsVoice: 'इस ब्राउज़र में इस भाषा की आवाज़ इंस्टॉल नहीं है (Microsoft Edge या Android Chrome आज़माएँ)।',
-      restart: 'फिर से शुरू करें', acres: 'एकड़', guntas: 'गुंटा', ok: 'ठीक है', micBlocked: 'यहाँ आवाज़ उपलब्ध नहीं है। टैप बटन इस्तेमाल करें।',
+      restart: 'फिर से शुरू करें', back: 'पिछला सवाल', allSchemes: 'सभी', acres: 'एकड़', guntas: 'गुंटा', ok: 'ठीक है', micBlocked: 'यहाँ आवाज़ उपलब्ध नहीं है। टैप बटन इस्तेमाल करें।',
     },
   },
 }

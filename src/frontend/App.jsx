@@ -80,6 +80,7 @@ export default function App() {
   const [busy, setBusy] = useState('')
   const [results, setResults] = useState([])
   const [open, setOpen] = useState(null)
+  const [filter, setFilter] = useState('all')
   const [land, setLand] = useState({ n: '', unit: 'acres' })
   const [rem, setRem] = useState({ stage: 0, phone: '' })
   const [noTts, setNoTts] = useState(false)
@@ -146,8 +147,31 @@ export default function App() {
   }
   function restart() {
     run.current++; stopSpeaking()
-    setStage('lang'); setLang(null); setBusy(''); setHeard(''); setAnswers({}); setResults([]); setOpen(null)
+    setStage('lang'); setLang(null); setBusy(''); setHeard(''); setAnswers({}); setResults([]); setOpen(null); setFilter('all')
     setLand({ n: '', unit: 'acres' }); setRem({ stage: 0, phone: '' })
+  }
+  function goBack() {
+    if (step <= 0) {
+      restart()
+      return
+    }
+    run.current++; stopSpeaking()
+    const prevStep = step - 1
+    const prevQ = Q[prevStep]
+    const updated = { ...answers }
+    delete updated[prevQ]
+    setAnswers(updated)
+    ask(prevStep, updated, lang)
+  }
+  function jumpTo(i) {
+    if (i >= step) return
+    run.current++; stopSpeaking()
+    const updated = { ...answers }
+    for (let k = i; k < Q.length; k++) {
+      delete updated[Q[k]]
+    }
+    setAnswers(updated)
+    ask(i, updated, lang)
   }
   function retryVoice() {
     if (!canListen) return
@@ -206,13 +230,23 @@ export default function App() {
     return (
       <main className="wrap">
         <TopBar onRestart={restart} restartLabel={t.ui.restart} />
+        <div className="nav-row">
+          <button type="button" className="ghost back-btn" onClick={goBack}>
+            ← {t.ui.back}
+          </button>
+          <span className="progress-label">{step + 1} / {Q.length}</span>
+        </div>
         <div className="progress">
           <div className="progress-bars">{Q.map((_, i) => <i key={i} className={i <= step ? 'on' : ''} />)}</div>
-          <span className="progress-label">{step + 1} / {Q.length}</span>
         </div>
         {trail.length > 0 && (
           <div className="answered-trail">
-            {trail.map((k) => <span key={k} className="trail-pill">{show(k, answers[k], lang)}</span>)}
+            {trail.map((k, idx) => (
+              <button key={k} type="button" className="trail-pill clickable" onClick={() => jumpTo(idx)} title={t.ui.back}>
+                <span>{show(k, answers[k], lang)}</span>
+                <span className="trail-edit">✎</span>
+              </button>
+            ))}
           </div>
         )}
         <section className="ask-card">
@@ -262,21 +296,35 @@ export default function App() {
       <section className="summary-box">
         <h2 className="q">{t.summary(cnt('eligible'), cnt('maybe'), cnt('no'))}</h2>
         <div className="stat-grid">
-          <div className="stat eligible">
+          <button type="button" className={'stat eligible clickable' + (filter === 'eligible' ? ' active' : '')} onClick={() => setFilter(filter === 'eligible' ? 'all' : 'eligible')}>
             <div className="stat-num">{cnt('eligible')}</div>
             <div className="stat-label">{t.outcome.eligible}</div>
-          </div>
-          <div className="stat maybe">
+          </button>
+          <button type="button" className={'stat maybe clickable' + (filter === 'maybe' ? ' active' : '')} onClick={() => setFilter(filter === 'maybe' ? 'all' : 'maybe')}>
             <div className="stat-num">{cnt('maybe')}</div>
             <div className="stat-label">{t.outcome.maybe}</div>
-          </div>
-          <div className="stat no">
+          </button>
+          <button type="button" className={'stat no clickable' + (filter === 'no' ? ' active' : '')} onClick={() => setFilter(filter === 'no' ? 'all' : 'no')}>
             <div className="stat-num">{cnt('no')}</div>
             <div className="stat-label">{t.outcome.no}</div>
-          </div>
+          </button>
+        </div>
+        <div className="filter-bar">
+          <button type="button" className={'filter-chip' + (filter === 'all' ? ' active' : '')} onClick={() => setFilter('all')}>
+            {t.ui.allSchemes} ({results.length})
+          </button>
+          <button type="button" className={'filter-chip eligible' + (filter === 'eligible' ? ' active' : '')} onClick={() => setFilter('eligible')}>
+            {t.outcome.eligible} ({cnt('eligible')})
+          </button>
+          <button type="button" className={'filter-chip maybe' + (filter === 'maybe' ? ' active' : '')} onClick={() => setFilter('maybe')}>
+            {t.outcome.maybe} ({cnt('maybe')})
+          </button>
+          <button type="button" className={'filter-chip no' + (filter === 'no' ? ' active' : '')} onClick={() => setFilter('no')}>
+            {t.outcome.no} ({cnt('no')})
+          </button>
         </div>
       </section>
-      {results.map((r) => (
+      {results.filter((r) => filter === 'all' || r.outcome === filter).map((r) => (
         <article key={r.id} className={'card ' + r.outcome}>
           <button className="head" onClick={() => setOpen(open === r.id ? null : r.id)} aria-expanded={open === r.id}>
             <b>{r.name}</b>
