@@ -1,0 +1,87 @@
+[
+  {
+    "id": "pmkisan",
+    "name": "PM-KISAN (Income Support)",
+    "benefit": "₹6,000/year in three ₹2,000 installments",
+    "applyAt": "csc",
+    "rules": ["owner", "bank", "notTax"],
+    "docs": ["aadhaar", "bank", "land"],
+    "link": "https://pmkisan.gov.in",
+    "open": true
+  },
+  {
+    "id": "pmfby",
+    "name": "PM Fasal Bima Yojana (Crop Insurance)",
+    "benefit": "Low-premium insurance against crop loss",
+    "applyAt": "csc",
+    "rules": ["bank"],
+    "tenantMaybe": true,
+    "docs": ["aadhaar", "bank", "land", "tenancy"],
+    "link": "https://pmfby.gov.in",
+    "open": true
+  },
+  {
+    "id": "kcc",
+    "name": "Kisan Credit Card (KCC)",
+    "benefit": "Low-interest short-term crop & farm credit",
+    "applyAt": "bank",
+    "rules": ["bank"],
+    "tenantMaybe": true,
+    "docs": ["aadhaar", "bank", "land", "tenancy"],
+    "link": "https://www.jansamarth.in",
+    "open": true
+  },
+  {
+    "id": "pmkusum",
+    "name": "PM-KUSUM (Solar Pump Subsidy)",
+    "benefit": "Subsidy for standalone solar water pumps",
+    "applyAt": "rsk",
+    "rules": ["owner", "bank"],
+    "docs": ["aadhaar", "bank", "land"],
+    "link": "https://pmkusum.mnre.gov.in",
+    "open": true
+  },
+  {
+    "id": "shc",
+    "name": "Soil Health Card (SHC)",
+    "benefit": "Free soil nutrient report & fertilizer advice",
+    "applyAt": "rsk",
+    "rules": [],
+    "docs": ["aadhaar", "land"],
+    "link": "https://soilhealth.dac.gov.in",
+    "open": true
+  },
+  {
+    "id": "smam",
+    "name": "SMAM (Farm Machinery Subsidy)",
+    "benefit": "Financial subsidy for tractors & farm equipment",
+    "applyAt": "rsk",
+    "rules": ["bank"],
+    "tenantMaybe": true,
+    "docs": ["aadhaar", "bank", "land"],
+    "link": "https://agrimachinery.nic.in",
+    "open": true
+  },
+  {
+    "id": "raithasiri",
+    "name": "Raitha Siri (Karnataka Millet Incentive)",
+    "benefit": "₹10,000/hectare (up to 2 ha) for millet growers",
+    "applyAt": "rsk",
+    "rules": ["owner", "bank", "land5", "millet"],
+    "needsFruits": true,
+    "docs": ["aadhaar", "bank", "land", "fruits"],
+    "link": "https://raitamitra.karnataka.gov.in",
+    "open": true
+  },
+  {
+    "id": "krishibhagya",
+    "name": "Krishi Bhagya (Karnataka Farm Pond)",
+    "benefit": "80–90% subsidy for farm pond & micro-irrigation",
+    "applyAt": "rsk",
+    "rules": ["owner", "bank", "rainfed"],
+    "needsFruits": true,
+    "docs": ["aadhaar", "bank", "land", "fruits"],
+    "link": "https://raitamitra.karnataka.gov.in",
+    "open": true
+  }
+]
